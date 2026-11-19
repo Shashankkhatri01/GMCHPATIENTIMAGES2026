@@ -129,7 +129,7 @@ namespace GMCHPatientImagesFramework.Services
                         templateParams = templateParams,
                         source = WhatsAppAPIConstantsDTO.Source,
                         paramsFallbackValue = new Dictionary<string, string> { { "FirstName", "user" } },
-                        campaignName = campaignName,
+                        campaignName = campaignDetails.CampaignName,
                         TransactionId = dischargeDeskRequestDTO.PatientImagesId                        
                     };
                     await _whatsAppService.SendWhatsAppMessageAsync(whatsAppAPIRequestDTO);
