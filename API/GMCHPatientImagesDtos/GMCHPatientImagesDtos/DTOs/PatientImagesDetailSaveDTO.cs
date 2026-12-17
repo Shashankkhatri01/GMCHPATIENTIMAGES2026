@@ -1,3 +1,4 @@
+using GMCHPatientImagesDtos.Attributes;
 using System.Collections.Generic;
 
 namespace GMCHPatientImagesDtos.DTOs
@@ -11,7 +12,9 @@ namespace GMCHPatientImagesDtos.DTOs
         public int StatusId { get; set; }
         public int RemarkId { get; set; }
         public string Remark { get; set; }
-        public int DoctorId { get; set; }        
+        public int DoctorId { get; set; }
+        [IgnoreParam]
+        public int RoleId { get; set; }
         public List<PatientImageBulkUploadDTO> Images { get; set; } = new();
     }
     public class PatientImageBulkUploadDTO

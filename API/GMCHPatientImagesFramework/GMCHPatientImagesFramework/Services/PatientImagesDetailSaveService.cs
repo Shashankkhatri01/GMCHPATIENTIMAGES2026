@@ -48,8 +48,8 @@ namespace GMCHPatientImagesFramework.Services
                 //string locationName = await GetLocationName(patientImagesDetailSaveDTO.Latitute, patientImagesDetailSaveDTO.Longitute);
 
                 //face validation
-                if (_appSettings.AllowFaceAuthentication)
-                //&& patientImagesDetailSaveDTO.DoctorId == 1244
+                if (_appSettings.AllowFaceAuthentication
+                && patientImagesDetailSaveDTO.RoleId == 10)
                 {
                     validationResults =
                 await ValidateUploadedImagesAsync(

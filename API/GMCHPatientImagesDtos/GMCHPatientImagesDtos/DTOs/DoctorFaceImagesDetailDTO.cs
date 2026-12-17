@@ -13,6 +13,7 @@ namespace GMCHPatientImagesDtos.DTOs
     {
         public long DoctorFaceId { get; set; }
         public int DoctorId { get; set; }
+        public string DoctorMobileNo { get; set; }
         public string ImageName { get; set; }
         public string ImageFull { get; set; }
         public string ImageThumb { get; set; }

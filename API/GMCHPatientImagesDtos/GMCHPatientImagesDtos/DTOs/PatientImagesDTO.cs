@@ -24,6 +24,8 @@ namespace ConfigurationDtos.DTOs
         public string BedNumber { get; set; }
         public int DoctorId { get; set; }
         public string DoctorName { get; set; }
+        [IgnoreParam]
+        public string DoctorMobileNo { get; set; }
         public int DepartmentId { get; set; }
         public string DepartmentName { get; set; }
         public int CaseTypeId { get; set; }
@@ -56,5 +58,16 @@ namespace ConfigurationDtos.DTOs
         [IgnoreParam]
         public string StatusDetails { get; set; }
         public bool IsReAdmitted { get; set; }
+        [IgnoreParam]
+        public bool IsOTScheduled { get; set; }
+        [IgnoreParam]
+        public bool IsOTCompleted { get; set; }
+        public DateTime? OTScheduledStartTime { get; set; }
+        public DateTime? OTScheduledEndTime { get; set; }
+        public string OTStatus { get; set; }
+        [IgnoreParam]
+        public string OTScheduledBy { get; set; }
+        [IgnoreParam]
+        public DateTime? OTScheduledDate { get; set; }
     }
 }

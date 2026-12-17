@@ -9,6 +9,7 @@ using GMCHPatientImagesFramework.Utils;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -100,16 +101,16 @@ namespace GMCHPatientImagesFramework.Services
             }
         }
 
-        public async Task<ReturnObject<List<WhatsAppLogRequestDTO>>> GetAllAsync()
+        public async Task<ReturnObject<List<WhatsAppLogRequestDTO>>> GetAllAsync(string msgMode)
         {   
             var whatsAppLogRequestDTO = new WhatsAppLogRequestDTO
             {
-                Mode = "getall"
+                Mode = msgMode?.Trim().ToLowerInvariant()
             };
             var response = await _whatsAppAPIRepository.GetAllAsync(whatsAppLogRequestDTO);
 
             if (response.Count <= 0)
-                throw new AppException($"Vaccination {StringConstants.RecordNotFound}");
+                throw new AppException($"Record {StringConstants.RecordNotFound}");
 
             return new ReturnObject<List<WhatsAppLogRequestDTO>>
             {

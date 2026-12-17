@@ -17,6 +17,7 @@ namespace ConfigurationDtos.DTOs
         public string WardName { get; set; }
         public string BedNumber { get; set; }
         public string DoctorName { get; set; }
+        public string DoctorMobileNo { get; set; }
         public string DepartmentName { get; set; } //Specialisation 
         public int CaseTypeId { get; set; }
         public string HISStatus { get; set; }

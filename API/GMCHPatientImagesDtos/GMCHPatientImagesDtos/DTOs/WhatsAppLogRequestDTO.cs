@@ -3,7 +3,6 @@ namespace GMCHPatientImagesDtos.DTOs
     public class WhatsAppLogRequestDTO : BaseDTO
     {
         public long ID { get; set; }
-        public string BabyName { get; set; }
         public string CampaignName { get; set; }
         public string Destination { get; set; }
         public string MessageBody { get; set; }

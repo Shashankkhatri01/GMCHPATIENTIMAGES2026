@@ -30,101 +30,174 @@ namespace GMCHPatientImagesFramework.Services
         {
             try
             {
-                // Validate
-                if (doctorFaceImagesSaveDTO.Images == null || !doctorFaceImagesSaveDTO.Images.Any())
-                    throw new AppException("Please upload at least one image.");
+                // Common validation
+                if (doctorFaceImagesSaveDTO.DoctorId <= 0)
+                    throw new AppException("Invalid Doctor ID.");
 
-                // Create DataTable
+                // Validate based on operation
+                if (doctorFaceImagesSaveDTO.IsDoctorMobile)
+                {
+                    string mobileNo =
+                        doctorFaceImagesSaveDTO.DoctorMobileNo?.Trim();
+
+                    if (string.IsNullOrWhiteSpace(mobileNo) ||
+                        mobileNo.Length != 10 ||
+                        !mobileNo.All(c => c >= '0' && c <= '9'))
+                    {
+                        throw new AppException(
+                            "Please enter a valid 10-digit mobile number.");
+                    }
+
+                    doctorFaceImagesSaveDTO.DoctorMobileNo = mobileNo;
+                }
+                else
+                {
+                    if (doctorFaceImagesSaveDTO.Images == null ||
+                        !doctorFaceImagesSaveDTO.Images.Any())
+                    {
+                        throw new AppException(
+                            "Please upload at least one image.");
+                    }
+                }
+
+                // Create DataTable for both operations
                 DataTable dt = new DataTable();
+
                 dt.Columns.Add("ImageName", typeof(string));
                 dt.Columns.Add("ImageFull", typeof(string));
                 dt.Columns.Add("ContentType", typeof(string));
                 dt.Columns.Add("FileSize", typeof(long));
 
-                string subpath = "/doctorfaceimages";
-                string uploadPath = Path.Combine(_appSettings.URL, subpath.TrimStart('/'));
-
-                if (!Directory.Exists(uploadPath))
-                    Directory.CreateDirectory(uploadPath);
-
-                foreach (var image in doctorFaceImagesSaveDTO.Images)
+                // Process images only when IsDoctorMobile is false
+                if (!doctorFaceImagesSaveDTO.IsDoctorMobile)
                 {
-                    if (string.IsNullOrWhiteSpace(image.ImageFull))
-                        continue;
+                    string subpath = "/doctorfaceimages";
 
-                    string base64 = image.ImageFull;
-                    if (base64.Contains(","))
+                    string uploadPath = Path.Combine(
+                        _appSettings.URL,
+                        subpath.TrimStart('/')
+                    );
+
+                    if (!Directory.Exists(uploadPath))
+                        Directory.CreateDirectory(uploadPath);
+
+                    foreach (var image in doctorFaceImagesSaveDTO.Images)
                     {
-                        base64 = base64.Substring(
-                            base64.IndexOf(",") + 1);
-                    }
+                        if (string.IsNullOrWhiteSpace(image.ImageFull))
+                            continue;
 
-                    byte[] contents;
-                    try
-                    {
-                        contents = Convert.FromBase64String(base64);
-                    }
-                    catch
-                    {
-                        throw new AppException(
-                            $"Invalid base64 image: {image.ImageName}");
-                    }
+                        string base64 = image.ImageFull;
 
-                    string extension = ".jpg";
+                        if (base64.Contains(","))
+                        {
+                            base64 = base64.Substring(
+                                base64.IndexOf(",") + 1);
+                        }
 
-                    switch (image.ContentType?.ToLower())
-                    {
-                        case "image/png":
-                            extension = ".png";
-                            break;
+                        byte[] contents;
 
-                        case "image/jpeg":
-                        case "image/jpg":
-                            extension = ".jpg";
-                            break;
+                        try
+                        {
+                            contents = Convert.FromBase64String(base64);
+                        }
+                        catch
+                        {
+                            throw new AppException(
+                                $"Invalid base64 image: {image.ImageName}");
+                        }
 
-                        case "image/webp":
-                            extension = ".webp";
-                            break;
-                    }
+                        string extension = ".jpg";
 
-                    string fileName =
+                        switch (image.ContentType?.ToLower())
+                        {
+                            case "image/png":
+                                extension = ".png";
+                                break;
+
+                            case "image/jpeg":
+                            case "image/jpg":
+                                extension = ".jpg";
+                                break;
+
+                            case "image/webp":
+                                extension = ".webp";
+                                break;
+
+                            //default:
+                            //    throw new AppException(
+                            //        "Unsupported image format.");
+                        }
+
+                        string fileName =
                             $"doctor_{doctorFaceImagesSaveDTO.DoctorId}_{Guid.NewGuid()}{extension}";
 
-                    string path = Path.Combine(uploadPath, fileName);
+                        string path = Path.Combine(uploadPath, fileName);
 
-                    //File.WriteAllBytes(path, contents);
-                    await File.WriteAllBytesAsync(
-                            path,
-                            contents);
+                        await File.WriteAllBytesAsync(path, contents);
 
-                    dt.Rows.Add(
+                        dt.Rows.Add(
                             image.ImageName,
                             subpath + "/" + fileName,
                             image.ContentType,
-                            contents.LongLength);
+                            contents.LongLength
+                        );
+                    }
+
+                    // Ensure at least one valid image is available
+                    if (dt.Rows.Count == 0)
+                    {
+                        throw new AppException(
+                            "Please upload at least one valid image.");
+                    }
                 }
 
-                // Only ONE database call
-                long response = await _repository.InsertBulkAsync(doctorFaceImagesSaveDTO, dt,"@Images", "dbo.DoctorImagesDetailTVP");
+                // Common database call for both operations
+                long response = await _repository.InsertBulkAsync(
+                    doctorFaceImagesSaveDTO,
+                    dt,
+                    "@Images",
+                    "dbo.DoctorImagesDetailTVP"
+                );
 
                 if (response <= 0)
-                    throw new AppException($"Image {StringConstants.SavedFailed}");
+                {
+                    throw new AppException(
+                        doctorFaceImagesSaveDTO.IsDoctorMobile
+                            ? "Mobile number update failed."
+                            : $"Image {StringConstants.SavedFailed}"
+                    );
+                }
 
                 return new ReturnObject<long>
                 {
-                    Message = $"{dt.Rows.Count} Image(s) {StringConstants.SavedSuccess}",
+                    Message = doctorFaceImagesSaveDTO.IsDoctorMobile
+                        ? "Mobile number updated successfully."
+                        : $"{dt.Rows.Count} Image(s) {StringConstants.SavedSuccess}",
+
                     ReturnValue = response,
                     Status = true,
                     Success = true
                 };
             }
+            catch (AppException ex)
+            {
+                Helper.WriteMsg(ex);
+
+                return new ReturnObject<long>
+                {
+                    Message = ex.Message,
+                    ReturnValue = -1,
+                    Status = false,
+                    Success = false
+                };
+            }
             catch (Exception ex)
             {
                 Helper.WriteMsg(ex);
+
                 return new ReturnObject<long>
                 {
-                    Message = $"Details Exception",
+                    Message = "Details Exception",
                     ReturnValue = -1,
                     Status = false,
                     Success = false

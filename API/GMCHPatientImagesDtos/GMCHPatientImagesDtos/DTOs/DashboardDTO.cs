@@ -26,6 +26,10 @@ namespace ConfigurationDtos.DTOs
         public int TodayAdmission { get; set; }
         public decimal UploadPercentage { get; set; }
         public decimal PendingReviewPercentage { get; set; }
+        public int TotalOTScheduledThisMonth { get; set; }
+        public int OTScheduledToday { get; set; }
+        public int OTCompletedToday { get; set; }
+        public int OTPendingToday { get; set; }
     }
 
     public class DashboardStatusListDTO

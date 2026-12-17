@@ -2,7 +2,9 @@ using GMCHPatientImagesDtos.DTOs;
 using GMCHPatientImagesFramework.Services.Interfaces;
 using GMCHPatientImagesFramework.Type;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace GMCHPatientImages.Controllers
@@ -18,9 +20,9 @@ namespace GMCHPatientImages.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Post()
+        public async Task<IActionResult> Post([FromQuery] string msgMode)
         {
-            var response = await _whatsAppAPIService.GetAllAsync();
+            var response = await _whatsAppAPIService.GetAllAsync(msgMode);
 
             if (response.Success)
             {
@@ -31,10 +33,18 @@ namespace GMCHPatientImages.Controllers
                 {
                     var dto = new WhatsAppAPIRequestDTO
                     {
-                        campaignName = WhatsAppAPIConstantsDTO.CampaignNameVaccineDueReminder,
+                        TransactionId = r.ID,
+                        campaignName = r.CampaignName,
                         destination = r.Destination,
                         userName = WhatsAppAPIConstantsDTO.UserName,
-                        templateParams = new List<string> { r.TemplateParams, r.BabyName },
+                        //templateParams = new List<string> { r.TemplateParams },
+                        templateParams = (r.TemplateParams ?? string.Empty)
+                        .Split(
+                            new[] { "||" },
+                            StringSplitOptions.None
+                        )
+                        .Select(x => x.Trim())
+                        .ToList(),
                         source = WhatsAppAPIConstantsDTO.Source,
                         paramsFallbackValue = new Dictionary<string, string>
                         {
@@ -42,19 +52,23 @@ namespace GMCHPatientImages.Controllers
                         }
                     };
 
-                    var campaigns = new[]
-                    {
-                        WhatsAppAPIConstantsDTO.CampaignNameVaccineDueReminder,
-                        WhatsAppAPIConstantsDTO.CampaignNameVaccineDueReminderHindi
-                    };
+                    var result = await _whatsAppAPIService.SendWhatsAppMessageAsync(dto);
+                    if (result.Success)
+                        sentCount++;
 
-                    foreach (var campaign in campaigns)
-                    {
-                        dto.campaignName = campaign;
-                        var result = await _whatsAppAPIService.SendWhatsAppMessageAsync(dto);
-                        if (result.Success)
-                            sentCount++;
-                    }
+                    //var campaigns = new[]
+                    //{
+                    //    WhatsAppAPIConstantsDTO.CampaignNameVaccineDueReminder,
+                    //    WhatsAppAPIConstantsDTO.CampaignNameVaccineDueReminderHindi
+                    //};
+
+                    //foreach (var campaign in campaigns)
+                    //{
+                    //    dto.campaignName = campaign;
+                    //    var result = await _whatsAppAPIService.SendWhatsAppMessageAsync(dto);
+                    //    if (result.Success)
+                    //        sentCount++;
+                    //}
                 }
 
                 return Ok(new { TotalReminders = response.ReturnValue.Count, Sent = sentCount });

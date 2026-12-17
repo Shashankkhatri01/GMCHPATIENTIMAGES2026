@@ -5,6 +5,8 @@ namespace GMCHPatientImagesDtos.DTOs
     public class DoctorFaceImagesSaveDTO : BaseDTO
     {
         public int DoctorId { get; set; }
+        public string DoctorMobileNo { get; set; }
+        public bool IsDoctorMobile { get; set; }
         public List<DoctorImageBulkUploadDTO> Images { get; set; } = new();
     }
     public class DoctorImageBulkUploadDTO

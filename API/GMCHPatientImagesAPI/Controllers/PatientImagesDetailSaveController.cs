@@ -3,6 +3,7 @@ using GMCHPatientImagesFramework.Services.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace GMCHPatientImages.Controllers
@@ -25,6 +26,13 @@ namespace GMCHPatientImages.Controllers
         [HttpPost]
         public async Task<IActionResult> Insert([FromBody] PatientImagesDetailSaveDTO patientImagesDetailSaveDTO)
         {
+            // Read App-Version from request headers
+            int role = int.Parse(Request.Headers["Role"].FirstOrDefault() ?? "0");
+            if (string.IsNullOrEmpty(role.ToString()))
+            {
+                role = 0;
+            }
+            patientImagesDetailSaveDTO.RoleId = role;
             patientImagesDetailSaveDTO.UserIdC = currentUser.LoginId;
             patientImagesDetailSaveDTO.Mode = "insert";
             var response = await _service.InsertAsync(patientImagesDetailSaveDTO);
